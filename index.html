@@ -72,6 +72,7 @@
     font-size: 10px;
     color: #9aa4b2;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .day {
@@ -221,6 +222,69 @@
     cursor: pointer;
   }
   .group-btn:active { transform: scale(0.95); }
+
+  /* Блок расписания на завтра (вертикальный список) */
+  .tomorrow-box {
+    display: none;
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tomorrow-title {
+    font-size: 9px;
+    font-weight: 800;
+    color: #8ab4f8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+
+  .tomorrow-grid {
+    display: flex;
+    flex-direction: column; /* строго сверху вниз */
+    gap: 2px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    flex: 1;
+    min-height: 0;
+  }
+  .tomorrow-grid::-webkit-scrollbar { display: none; }
+
+  .t-item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 9px;
+    line-height: 1.25;
+    color: #dbe4ee;
+    flex-shrink: 0;
+  }
+
+  .t-num {
+    color: #7ee787;
+    font-weight: 700;
+    width: 12px;
+    flex-shrink: 0;
+  }
+
+  .t-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .t-time {
+    color: #9aa4b2;
+    font-size: 8px;
+    margin-left: auto;
+    padding-left: 4px;
+    flex-shrink: 0;
+  }
 </style>
 </head>
 <body>
@@ -232,25 +296,34 @@
     <span class="clock" id="clock">--:--</span>
   </div>
 
-  <div class="center">
+  <!-- Обычный режим: идёт урок / перемена / до школы -->
+  <div class="center" id="normalCenter">
     <div class="badge" id="badge"><span class="dot"></span><span id="badgeText">Загрузка</span></div>
     <div class="subject" id="subject">...</div>
     <div class="end-time" id="endTime"></div>
     <div class="remain" id="remain"></div>
   </div>
 
-  <div class="progress-wrap">
+  <!-- Режим после уроков / выходной: расписание на завтра -->
+  <div class="tomorrow-box" id="tomorrowBox">
+    <div class="badge" id="tomorrowBadge"><span class="dot"></span><span id="tomorrowBadgeText">Уроки закончились</span></div>
+    <div class="tomorrow-title" id="tomorrowTitle"></div>
+    <div class="tomorrow-grid" id="tomorrowGrid"></div>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
     <div class="progress-bar" id="progressBar"></div>
   </div>
 
-  <div class="bottom">
+  <div class="bottom" id="bottomRow">
     <span class="next" id="nextInfo"></span>
     <span id="pctInfo"></span>
   </div>
 </div>
 
 <script>
-// Реальное время
+// Реальное время (без перемотки)
+
 const bells = [
   ["08:00", "08:40"],
   ["08:50", "09:30"],
@@ -309,7 +382,7 @@ function fmtRemain(mins) {
 
 const dayNames = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
 
-function getTodayLessons(day) {
+function getLessonsForDay(day) {
   const raw = lessonsByDay[day];
   if (!raw) return [];
   return raw.map((name, i) => ({
@@ -328,6 +401,20 @@ function getTodayLessons(day) {
   });
 }
 
+function getNextSchoolDayInfo(currentDay) {
+  for (let offset = 1; offset <= 7; offset++) {
+    const d = (currentDay + offset) % 7;
+    if (lessonsByDay[d]) {
+      return {
+        day: d,
+        isTomorrow: offset === 1,
+        lessons: getLessonsForDay(d)
+      };
+    }
+  }
+  return null;
+}
+
 let lastSubject = "";
 
 function render() {
@@ -339,6 +426,12 @@ function render() {
   document.getElementById("clock").textContent =
     now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
+  const normalCenter = document.getElementById("normalCenter");
+  const tomorrowBox = document.getElementById("tomorrowBox");
+  const progressWrap = document.getElementById("progressWrap");
+  const bottomRow = document.getElementById("bottomRow");
+  const groupBtn = document.getElementById("groupBtn");
+
   const badge = document.getElementById("badge");
   const badgeText = document.getElementById("badgeText");
   const subjectEl = document.getElementById("subject");
@@ -347,29 +440,73 @@ function render() {
   const progressBar = document.getElementById("progressBar");
   const nextInfoEl = document.getElementById("nextInfo");
   const pctInfoEl = document.getElementById("pctInfo");
-  const groupBtn = document.getElementById("groupBtn");
 
-  if (day === 5) {
+  const tomorrowBadge = document.getElementById("tomorrowBadge");
+  const tomorrowBadgeText = document.getElementById("tomorrowBadgeText");
+  const tomorrowTitle = document.getElementById("tomorrowTitle");
+  const tomorrowGrid = document.getElementById("tomorrowGrid");
+
+  const todayLessons = getLessonsForDay(day);
+  const isWeekend = (day === 0 || day === 6);
+  const lastEnd = todayLessons.length
+    ? Math.max(...todayLessons.map(l => l.eMin))
+    : 0;
+  const schoolFinished = !isWeekend && todayLessons.length > 0 && cur >= lastEnd;
+
+  const nextInfoDay = getNextSchoolDayInfo(day);
+  const showGroupBtn = (day === 5) || (nextInfoDay && nextInfoDay.day === 5);
+
+  if (showGroupBtn) {
     groupBtn.style.display = "inline-block";
     groupBtn.textContent = selectedGroup + " гр.";
   } else {
     groupBtn.style.display = "none";
   }
 
+  // === РЕЖИМ: ВЫХОДНОЙ ИЛИ УРОКИ ЗАКОНЧИЛИСЬ -> ЗАВТРА ===
+  if (isWeekend || schoolFinished) {
+    normalCenter.style.display = "none";
+    progressWrap.style.display = "none";
+    bottomRow.style.display = "none";
+    tomorrowBox.style.display = "flex";
+
+    tomorrowBadge.className = "badge lesson";
+    tomorrowBadgeText.textContent = isWeekend ? "Выходной" : "Уроки закончились";
+
+    if (!nextInfoDay) {
+      tomorrowTitle.textContent = "Уроков впереди нет";
+      tomorrowGrid.innerHTML = "";
+      return;
+    }
+
+    const prefix = nextInfoDay.isTomorrow ? "Завтра" : "След. день";
+    tomorrowTitle.textContent = `${prefix} · ${dayNames[nextInfoDay.day]}`;
+
+    tomorrowGrid.innerHTML = "";
+    nextInfoDay.lessons.forEach(l => {
+      const el = document.createElement("div");
+      el.className = "t-item";
+      el.innerHTML = `
+        <span class="t-num">${l.n}.</span>
+        <span class="t-name">${l.name}</span>
+        <span class="t-time">${l.start}–${l.end}</span>
+      `;
+      tomorrowGrid.appendChild(el);
+    });
+    return;
+  }
+
+  // === ОБЫЧНЫЙ РЕЖИМ ===
+  normalCenter.style.display = "flex";
+  progressWrap.style.display = "block";
+  bottomRow.style.display = "flex";
+  tomorrowBox.style.display = "none";
+
   badge.className = "badge";
   progressBar.style.width = "0%";
   pctInfoEl.textContent = "";
 
-  if (day === 0 || day === 6) {
-    badgeText.textContent = "Выходной";
-    subjectEl.textContent = "Отдыхай 😎";
-    endTimeEl.textContent = "";
-    remainEl.textContent = "Уроков сегодня нет";
-    nextInfoEl.textContent = "";
-    return;
-  }
-
-  const lessons = getTodayLessons(day);
+  const lessons = todayLessons;
   const current = lessons.find(l => cur >= l.sMin && cur < l.eMin);
   const next = lessons.find(l => cur < l.sMin);
   const prev = [...lessons].reverse().find(l => cur >= l.eMin);
