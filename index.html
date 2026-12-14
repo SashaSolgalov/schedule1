@@ -40,7 +40,7 @@
     max-height: 250px;
     border-radius: 18px;
     background: linear-gradient(145deg, #1b1f27 0%, #12151c 100%);
-    padding: 10px 12px;
+    padding: 9px 11px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -223,7 +223,7 @@
   }
   .group-btn:active { transform: scale(0.95); }
 
-  /* Блок расписания на завтра (вертикальный список) */
+  /* Блок расписания на завтра — строго сверху вниз */
   .tomorrow-box {
     display: none;
     position: relative;
@@ -231,8 +231,16 @@
     flex-direction: column;
     gap: 3px;
     flex: 1;
-    min-height: 0;
     overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .tomorrow-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
   }
 
   .tomorrow-title {
@@ -240,50 +248,47 @@
     font-weight: 800;
     color: #8ab4f8;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    flex-shrink: 0;
+    letter-spacing: 0.3px;
   }
 
-  .tomorrow-grid {
+  .tomorrow-list {
     display: flex;
-    flex-direction: column; /* строго сверху вниз */
-    gap: 2px;
-    overflow-y: auto;
-    scrollbar-width: none;
+    flex-direction: column;
+    gap: 1.5px;
     flex: 1;
-    min-height: 0;
+    justify-content: space-between;
   }
-  .tomorrow-grid::-webkit-scrollbar { display: none; }
 
   .t-item {
     display: flex;
     align-items: baseline;
     gap: 4px;
-    font-size: 9px;
-    line-height: 1.25;
+    font-size: 8.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
     color: #dbe4ee;
-    flex-shrink: 0;
+    width: 100%;
   }
 
   .t-num {
     color: #7ee787;
     font-weight: 700;
-    width: 12px;
+    width: 11px;
     flex-shrink: 0;
   }
 
   .t-name {
-    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    flex: 1;
   }
 
   .t-time {
     color: #9aa4b2;
-    font-size: 8px;
-    margin-left: auto;
-    padding-left: 4px;
+    font-size: 7.5px;
     flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 </style>
 </head>
@@ -304,11 +309,13 @@
     <div class="remain" id="remain"></div>
   </div>
 
-  <!-- Режим после уроков / выходной: расписание на завтра -->
+  <!-- Режим после уроков / выходной: расписание на завтра (сверху вниз) -->
   <div class="tomorrow-box" id="tomorrowBox">
-    <div class="badge" id="tomorrowBadge"><span class="dot"></span><span id="tomorrowBadgeText">Уроки закончились</span></div>
-    <div class="tomorrow-title" id="tomorrowTitle"></div>
-    <div class="tomorrow-grid" id="tomorrowGrid"></div>
+    <div class="tomorrow-head">
+      <div class="badge" id="tomorrowBadge"><span class="dot"></span><span id="tomorrowBadgeText">Уроки закончились</span></div>
+      <div class="tomorrow-title" id="tomorrowTitle"></div>
+    </div>
+    <div class="tomorrow-list" id="tomorrowList"></div>
   </div>
 
   <div class="progress-wrap" id="progressWrap">
@@ -322,7 +329,7 @@
 </div>
 
 <script>
-// Реальное время (без перемотки)
+// Реальное время
 
 const bells = [
   ["08:00", "08:40"],
@@ -444,7 +451,7 @@ function render() {
   const tomorrowBadge = document.getElementById("tomorrowBadge");
   const tomorrowBadgeText = document.getElementById("tomorrowBadgeText");
   const tomorrowTitle = document.getElementById("tomorrowTitle");
-  const tomorrowGrid = document.getElementById("tomorrowGrid");
+  const tomorrowList = document.getElementById("tomorrowList");
 
   const todayLessons = getLessonsForDay(day);
   const isWeekend = (day === 0 || day === 6);
@@ -463,7 +470,7 @@ function render() {
     groupBtn.style.display = "none";
   }
 
-  // === РЕЖИМ: ВЫХОДНОЙ ИЛИ УРОКИ ЗАКОНЧИЛИСЬ -> ЗАВТРА ===
+  // === РЕЖИМ: ВЫХОДНОЙ ИЛИ УРОКИ ЗАКОНЧИЛИСЬ -> ЗАВТРА (СВЕРХУ ВНИЗ) ===
   if (isWeekend || schoolFinished) {
     normalCenter.style.display = "none";
     progressWrap.style.display = "none";
@@ -474,15 +481,15 @@ function render() {
     tomorrowBadgeText.textContent = isWeekend ? "Выходной" : "Уроки закончились";
 
     if (!nextInfoDay) {
-      tomorrowTitle.textContent = "Уроков впереди нет";
-      tomorrowGrid.innerHTML = "";
+      tomorrowTitle.textContent = "Впереди нет уроков";
+      tomorrowList.innerHTML = "";
       return;
     }
 
     const prefix = nextInfoDay.isTomorrow ? "Завтра" : "След. день";
     tomorrowTitle.textContent = `${prefix} · ${dayNames[nextInfoDay.day]}`;
 
-    tomorrowGrid.innerHTML = "";
+    tomorrowList.innerHTML = "";
     nextInfoDay.lessons.forEach(l => {
       const el = document.createElement("div");
       el.className = "t-item";
@@ -491,7 +498,7 @@ function render() {
         <span class="t-name">${l.name}</span>
         <span class="t-time">${l.start}–${l.end}</span>
       `;
-      tomorrowGrid.appendChild(el);
+      tomorrowList.appendChild(el);
     });
     return;
   }
