@@ -26,26 +26,27 @@
   body {
     position: fixed;
     inset: 0;
-    padding: 5px;
+    padding: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-start;   /* карточка строго вверху */
     justify-content: center;
   }
 
   .card {
     position: relative;
     width: 100%;
-    height: 100%;
-    max-width: 340px;
-    max-height: 250px;
-    border-radius: 18px;
+    height: 22vh;              /* компактная высота, не на весь экран */
+    min-height: 160px;
+    max-height: 195px;
+    border-radius: 16px;
     background: linear-gradient(145deg, #1b1f27 0%, #12151c 100%);
-    padding: 9px 11px;
+    padding: 7px 10px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 2px;
     overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07), 0 6px 16px rgba(0,0,0,0.45);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07), 0 4px 12px rgba(0,0,0,0.45);
   }
 
   .card::before {
@@ -69,9 +70,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 10px;
+    font-size: 9px;
     color: #9aa4b2;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
   }
 
@@ -79,14 +80,14 @@
     font-weight: 800;
     color: #dbe4ee;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
   }
 
   .clock {
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     color: #fff;
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .center {
@@ -94,7 +95,9 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
+    flex: 1;
+    justify-content: center;
   }
 
   .badge {
@@ -102,19 +105,20 @@
     align-items: center;
     gap: 4px;
     align-self: flex-start;
-    font-size: 8px;
+    font-size: 7.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 2px 6px;
+    letter-spacing: 0.4px;
+    padding: 1.5px 5px;
     border-radius: 999px;
     background: #232936;
     color: #9aa4b2;
+    flex-shrink: 0;
   }
 
   .badge .dot {
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
     background: currentColor;
   }
@@ -141,9 +145,9 @@
   }
 
   .subject {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.05;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -156,14 +160,14 @@
   }
 
   .end-time {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     color: #7ee787;
     margin-top: 1px;
   }
 
   .remain {
-    font-size: 10px;
+    font-size: 9px;
     color: #c9d1d9;
     font-variant-numeric: tabular-nums;
   }
@@ -171,11 +175,12 @@
   .progress-wrap {
     position: relative;
     z-index: 1;
-    height: 5px;
+    height: 4px;
     background: #222836;
     border-radius: 99px;
     overflow: hidden;
-    margin: 2px 0;
+    margin: 1px 0;
+    flex-shrink: 0;
   }
 
   .progress-bar {
@@ -199,9 +204,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
-    font-size: 9px;
+    gap: 5px;
+    font-size: 8px;
     color: #9aa4b2;
+    flex-shrink: 0;
   }
 
   .next {
@@ -215,56 +221,56 @@
     border: none;
     background: #263042;
     color: #8ab4f8;
-    font-size: 8px;
+    font-size: 7.5px;
     font-weight: 700;
-    padding: 2px 5px;
-    border-radius: 6px;
+    padding: 1.5px 5px;
+    border-radius: 5px;
     cursor: pointer;
   }
   .group-btn:active { transform: scale(0.95); }
 
-  /* Блок расписания на завтра — строго сверху вниз */
   .tomorrow-box {
     display: none;
     position: relative;
     z-index: 1;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     flex: 1;
     overflow: hidden;
-    margin-top: 2px;
+    justify-content: flex-start;
+    margin-top: 1px;
   }
 
   .tomorrow-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
   }
 
   .tomorrow-title {
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 800;
     color: #8ab4f8;
     text-transform: uppercase;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
   }
 
   .tomorrow-list {
     display: flex;
     flex-direction: column;
-    gap: 1.5px;
+    gap: 0.5px;
     flex: 1;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .t-item {
     display: flex;
     align-items: baseline;
-    gap: 4px;
-    font-size: 8.5px;
-    line-height: 1.2;
+    gap: 3px;
+    font-size: 8px;
+    line-height: 1.12;
     white-space: nowrap;
     overflow: hidden;
     color: #dbe4ee;
@@ -274,7 +280,7 @@
   .t-num {
     color: #7ee787;
     font-weight: 700;
-    width: 11px;
+    width: 10px;
     flex-shrink: 0;
   }
 
@@ -286,7 +292,7 @@
 
   .t-time {
     color: #9aa4b2;
-    font-size: 7.5px;
+    font-size: 7px;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
   }
@@ -301,7 +307,6 @@
     <span class="clock" id="clock">--:--</span>
   </div>
 
-  <!-- Обычный режим: идёт урок / перемена / до школы -->
   <div class="center" id="normalCenter">
     <div class="badge" id="badge"><span class="dot"></span><span id="badgeText">Загрузка</span></div>
     <div class="subject" id="subject">...</div>
@@ -309,7 +314,6 @@
     <div class="remain" id="remain"></div>
   </div>
 
-  <!-- Режим после уроков / выходной: расписание на завтра (сверху вниз) -->
   <div class="tomorrow-box" id="tomorrowBox">
     <div class="tomorrow-head">
       <div class="badge" id="tomorrowBadge"><span class="dot"></span><span id="tomorrowBadgeText">Уроки закончились</span></div>
@@ -329,7 +333,7 @@
 </div>
 
 <script>
-// Реальное время
+// Реальное время (без перемотки)
 
 const bells = [
   ["08:00", "08:40"],
@@ -470,7 +474,6 @@ function render() {
     groupBtn.style.display = "none";
   }
 
-  // === РЕЖИМ: ВЫХОДНОЙ ИЛИ УРОКИ ЗАКОНЧИЛИСЬ -> ЗАВТРА (СВЕРХУ ВНИЗ) ===
   if (isWeekend || schoolFinished) {
     normalCenter.style.display = "none";
     progressWrap.style.display = "none";
@@ -481,7 +484,7 @@ function render() {
     tomorrowBadgeText.textContent = isWeekend ? "Выходной" : "Уроки закончились";
 
     if (!nextInfoDay) {
-      tomorrowTitle.textContent = "Впереди нет уроков";
+      tomorrowTitle.textContent = "Нет уроков";
       tomorrowList.innerHTML = "";
       return;
     }
@@ -496,14 +499,13 @@ function render() {
       el.innerHTML = `
         <span class="t-num">${l.n}.</span>
         <span class="t-name">${l.name}</span>
-        <span class="t-time">${l.start}–${l.end}</span>
+        <span class="t-time">${l.start}</span>
       `;
       tomorrowList.appendChild(el);
     });
     return;
   }
 
-  // === ОБЫЧНЫЙ РЕЖИМ ===
   normalCenter.style.display = "flex";
   progressWrap.style.display = "block";
   bottomRow.style.display = "flex";
