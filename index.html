@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#0f1115">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
 <title>Расписание</title>
 <style>
   * {
@@ -24,35 +24,37 @@
   }
 
   body {
+    position: fixed;
+    inset: 0;
+    padding: 5px;
     display: flex;
-    align-items: stretch;
-    justify-content: stretch;
-    padding: 8px;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* Прямоугольная карточка виджета с анимированной рамкой */
-  .widget {
+  .card {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 22px;
-    background: linear-gradient(135deg, #181c24 0%, #10131a 100%);
-    padding: 12px 14px;
+    max-width: 340px;
+    max-height: 250px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #1b1f27 0%, #12151c 100%);
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07), 0 6px 16px rgba(0,0,0,0.45);
   }
 
-  /* Плавное свечение на фоне */
-  .widget::before {
+  .card::before {
     content: "";
     position: absolute;
-    inset: -40%;
-    background: radial-gradient(circle at 20% 20%, rgba(63,185,80,0.18), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(138,180,248,0.16), transparent 45%);
-    animation: bgMove 8s ease-in-out infinite alternate;
+    inset: -35%;
+    background: radial-gradient(circle at 15% 20%, rgba(63,185,80,0.18), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(138,180,248,0.15), transparent 45%);
+    animation: bgMove 7s ease-in-out infinite alternate;
     pointer-events: none;
   }
 
@@ -67,51 +69,51 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: clamp(10px, 3.2vw, 13px);
+    font-size: 10px;
     color: #9aa4b2;
-    gap: 8px;
+    gap: 6px;
   }
 
-  .day-name {
-    font-weight: 700;
+  .day {
+    font-weight: 800;
     color: #dbe4ee;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
   }
 
   .clock {
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     color: #fff;
+    font-size: 11px;
   }
 
-  .middle {
+  .center {
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin: 4px 0;
+    gap: 2px;
   }
 
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     align-self: flex-start;
-    font-size: clamp(9px, 2.8vw, 11px);
+    font-size: 8px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 3px 8px;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
     border-radius: 999px;
     background: #232936;
     color: #9aa4b2;
   }
 
   .badge .dot {
-    width: 7px;
-    height: 7px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
     background: currentColor;
   }
@@ -133,53 +135,46 @@
   }
 
   @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 currentColor; }
-    50%      { transform: scale(1.35); opacity: 0.65; box-shadow: 0 0 8px currentColor; }
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.35); opacity: 0.65; }
   }
 
   .subject {
-    font-size: clamp(16px, 5.6vw, 26px);
+    font-size: 16px;
     font-weight: 800;
     line-height: 1.1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     color: #fff;
-    animation: fadeIn 0.35s ease;
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; transform: translateY(3px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  .subrow {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    font-size: clamp(11px, 3.3vw, 14px);
-  }
-
   .end-time {
-    color: #7ee787;
+    font-size: 12px;
     font-weight: 700;
+    color: #7ee787;
+    margin-top: 1px;
   }
 
   .remain {
+    font-size: 10px;
     color: #c9d1d9;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Прогресс-бар */
   .progress-wrap {
     position: relative;
     z-index: 1;
-    height: 8px;
+    height: 5px;
     background: #222836;
     border-radius: 99px;
     overflow: hidden;
-    margin: 4px 0;
+    margin: 2px 0;
   }
 
   .progress-bar {
@@ -203,47 +198,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    font-size: 9px;
+    color: #9aa4b2;
   }
 
   .next {
-    font-size: clamp(10px, 3vw, 12px);
-    color: #9aa4b2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Точки-уроки внизу */
-  .dots {
-    display: flex;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .step {
-    width: 10px;
-    height: 5px;
-    border-radius: 99px;
-    background: #2b3242;
-    transition: all 0.3s ease;
-  }
-  .step.past { background: #3a4356; }
-  .step.current {
-    width: 18px;
-    background: #7ee787;
-    box-shadow: 0 0 8px rgba(126,231,135,0.7);
-  }
-
-  /* Переключатель группы в пятницу */
   .group-btn {
+    display: none;
     border: none;
     background: #263042;
     color: #8ab4f8;
-    font-size: 10px;
+    font-size: 8px;
     font-weight: 700;
-    padding: 3px 7px;
-    border-radius: 8px;
+    padding: 2px 5px;
+    border-radius: 6px;
     cursor: pointer;
   }
   .group-btn:active { transform: scale(0.95); }
@@ -251,20 +225,18 @@
 </head>
 <body>
 
-<div class="widget">
+<div class="card">
   <div class="top">
-    <span class="day-name" id="dayName">—</span>
-    <span id="groupBox"></span>
+    <span class="day" id="dayName">—</span>
+    <button class="group-btn" id="groupBtn" onclick="toggleGroup()">1 гр.</button>
     <span class="clock" id="clock">--:--</span>
   </div>
 
-  <div class="middle">
+  <div class="center">
     <div class="badge" id="badge"><span class="dot"></span><span id="badgeText">Загрузка</span></div>
     <div class="subject" id="subject">...</div>
-    <div class="subrow">
-      <span class="end-time" id="endTime"></span>
-      <span class="remain" id="remain"></span>
-    </div>
+    <div class="end-time" id="endTime"></div>
+    <div class="remain" id="remain"></div>
   </div>
 
   <div class="progress-wrap">
@@ -273,12 +245,12 @@
 
   <div class="bottom">
     <span class="next" id="nextInfo"></span>
-    <div class="dots" id="dots"></div>
+    <span id="pctInfo"></span>
   </div>
 </div>
 
 <script>
-// Звонки
+// Реальное время
 const bells = [
   ["08:00", "08:40"],
   ["08:50", "09:30"],
@@ -290,7 +262,6 @@ const bells = [
   ["14:05", "14:45"]
 ];
 
-// Расписание по дням (1 = Пн ... 5 = Пт)
 const lessonsByDay = {
   1: ["Разговоры о важном", "Химия", "Литература", "Физкультура", "История", "Физика", "Английский язык"],
   2: ["Геометрия", "Геометрия", "Общество", "Общество", "ИП", "Вероятность", "Русский язык"],
@@ -375,27 +346,26 @@ function render() {
   const remainEl = document.getElementById("remain");
   const progressBar = document.getElementById("progressBar");
   const nextInfoEl = document.getElementById("nextInfo");
-  const dotsEl = document.getElementById("dots");
-  const groupBox = document.getElementById("groupBox");
+  const pctInfoEl = document.getElementById("pctInfo");
+  const groupBtn = document.getElementById("groupBtn");
 
-  // Кнопка группы в пятницу
   if (day === 5) {
-    groupBox.innerHTML = `<button class="group-btn" onclick="toggleGroup()">${selectedGroup} гр.</button>`;
+    groupBtn.style.display = "inline-block";
+    groupBtn.textContent = selectedGroup + " гр.";
   } else {
-    groupBox.innerHTML = "";
+    groupBtn.style.display = "none";
   }
 
   badge.className = "badge";
   progressBar.style.width = "0%";
-  dotsEl.innerHTML = "";
+  pctInfoEl.textContent = "";
 
-  // Выходной
   if (day === 0 || day === 6) {
     badgeText.textContent = "Выходной";
     subjectEl.textContent = "Отдыхай 😎";
     endTimeEl.textContent = "";
-    remainEl.textContent = "";
-    nextInfoEl.textContent = "Уроков нет";
+    remainEl.textContent = "Уроков сегодня нет";
+    nextInfoEl.textContent = "";
     return;
   }
 
@@ -403,15 +373,6 @@ function render() {
   const current = lessons.find(l => cur >= l.sMin && cur < l.eMin);
   const next = lessons.find(l => cur < l.sMin);
   const prev = [...lessons].reverse().find(l => cur >= l.eMin);
-
-  // Отрисовка точек уроков
-  lessons.forEach(l => {
-    const s = document.createElement("span");
-    s.className = "step";
-    if (cur >= l.eMin) s.classList.add("past");
-    if (cur >= l.sMin && cur < l.eMin) s.classList.add("current");
-    dotsEl.appendChild(s);
-  });
 
   if (current) {
     const total = current.eMin - current.sMin;
@@ -421,12 +382,16 @@ function render() {
     badge.classList.add("lesson");
     badgeText.textContent = `Урок ${current.n}`;
     subjectEl.textContent = current.name;
-    endTimeEl.textContent = `до ${current.end}`;
-    remainEl.textContent = `осталось ${fmtRemain(current.eMin - cur)}`;
+    endTimeEl.textContent = `Закончится в ${current.end}`;
+    remainEl.textContent = `Осталось ${fmtRemain(current.eMin - cur)}`;
     progressBar.style.width = pct + "%";
-    nextInfoEl.textContent = next ? `Далее: ${next.name} (${next.start})` : "Последний урок";
+    pctInfoEl.textContent = Math.round(pct) + "%";
+    nextInfoEl.textContent = next
+      ? `Далее: ${next.name} (${next.start})`
+      : "Последний урок";
   } else if (next) {
     const before = cur < lessons[0].sMin;
+
     if (!before && prev) {
       const breakTotal = next.sMin - prev.eMin;
       const breakPassed = cur - prev.eMin;
@@ -434,16 +399,17 @@ function render() {
 
       badge.classList.add("break");
       badgeText.textContent = "Перемена";
-      subjectEl.textContent = `Далее: ${next.name}`;
-      endTimeEl.textContent = `в ${next.start}`;
-      remainEl.textContent = `через ${fmtRemain(next.sMin - cur)}`;
+      subjectEl.textContent = next.name;
+      endTimeEl.textContent = `Начало в ${next.start}`;
+      remainEl.textContent = `Через ${fmtRemain(next.sMin - cur)}`;
       progressBar.style.width = pct + "%";
-      nextInfoEl.textContent = `Урок ${next.n}`;
+      pctInfoEl.textContent = Math.round(pct) + "%";
+      nextInfoEl.textContent = `Следующий: урок ${next.n}`;
     } else {
       badgeText.textContent = "Скоро в школу";
       subjectEl.textContent = next.name;
-      endTimeEl.textContent = `в ${next.start}`;
-      remainEl.textContent = `через ${fmtRemain(next.sMin - cur)}`;
+      endTimeEl.textContent = `Начало в ${next.start}`;
+      remainEl.textContent = `Через ${fmtRemain(next.sMin - cur)}`;
       nextInfoEl.textContent = "1-й урок";
     }
   } else {
@@ -451,11 +417,10 @@ function render() {
     badgeText.textContent = "Готово";
     subjectEl.textContent = "Уроки закончились 🎉";
     endTimeEl.textContent = "";
-    remainEl.textContent = "Домой!";
+    remainEl.textContent = "Можно домой";
     nextInfoEl.textContent = "";
   }
 
-  // Анимация смены предмета
   if (subjectEl.textContent !== lastSubject) {
     lastSubject = subjectEl.textContent;
     subjectEl.style.animation = "none";
